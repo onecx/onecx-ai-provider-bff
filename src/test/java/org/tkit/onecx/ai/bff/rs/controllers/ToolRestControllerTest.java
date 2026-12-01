@@ -7,6 +7,7 @@ import static org.mockserver.model.HttpResponse.response;
 
 import java.util.List;
 
+import jakarta.inject.Inject;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.Response;
 
@@ -33,6 +34,9 @@ class ToolRestControllerTest extends AbstractTest {
 
     @InjectMockServerClient
     MockServerClient mockServerClient;
+
+    @Inject
+    ToolRestController toolRestController;
 
     KeycloakTestClient keycloakTestClient = new KeycloakTestClient();
     static final String MOCK_ID = "MOCK";
@@ -329,16 +333,11 @@ class ToolRestControllerTest extends AbstractTest {
     }
 
     @Test
-    void updateToolTest_400_NullExternal() {
-        given()
-                .when()
-                .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
-                .header(APM_HEADER_PARAM, ADMIN)
-                .contentType(APPLICATION_JSON)
-                .body("{\"name\":\"Updated Tool\",\"modificationCount\":0,\"external\":null}")
-                .put("1")
-                .then()
-                .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
+    void updateToolById_returnsBadRequestWhenExternalIsNullTest() {
+        var updateDTO = new UpdateToolRequestDTO().external(null);
+        try (var response = toolRestController.updateToolById("1", updateDTO)) {
+            Assertions.assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), response.getStatus());
+        }
     }
 
     @Test
