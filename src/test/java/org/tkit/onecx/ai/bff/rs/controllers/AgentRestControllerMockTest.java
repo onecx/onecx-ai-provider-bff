@@ -315,7 +315,7 @@ class AgentRestControllerMockTest extends AbstractTest {
         var api = mock(AgentInternalApi.class);
         var getResponse = new StubResponse(Response.Status.NOT_FOUND.getStatusCode())
                 .entity("{\"errorCode\":\"NOT_FOUND\"}");
-        when(api.getAgentConfigurationVersion("1", "version-2")).thenReturn(getResponse);
+        when(api.getAgentConfigurationVersion("1", "version-2", null)).thenReturn(getResponse);
         QuarkusMock.installMockForType(api, AgentInternalApi.class, RestClient.LITERAL);
 
         given()
