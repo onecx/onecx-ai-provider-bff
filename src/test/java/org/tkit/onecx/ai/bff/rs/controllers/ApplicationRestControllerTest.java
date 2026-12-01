@@ -100,23 +100,16 @@ class ApplicationRestControllerTest extends AbstractTest {
         secondPage.setTotalElements(2L);
 
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST)
-                        .withBody(JsonBody.json("{\"pageNumber\":0}", MatchType.ONLY_MATCHING_FIELDS)))
+                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .respond(httpRequest -> response()
                         .withStatusCode(Response.Status.OK.getStatusCode())
                         .withContentType(MediaType.APPLICATION_JSON)
-                        .withBody(JsonBody.json(firstPage)));
-        mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST)
-                        .withBody(JsonBody.json("{\"pageNumber\":1}", MatchType.ONLY_MATCHING_FIELDS)))
-                .withPriority(100)
-                .withId(MOCK_ID)
-                .respond(httpRequest -> response()
-                        .withStatusCode(Response.Status.OK.getStatusCode())
-                        .withContentType(MediaType.APPLICATION_JSON)
-                        .withBody(JsonBody.json(secondPage)));
+                        .withBody(JsonBody.json(
+                                httpRequest.getBodyAsString().replaceAll("\\s", "").contains("\"pageNumber\":1")
+                                        ? secondPage
+                                        : firstPage)));
 
         var result = given()
                 .when()
