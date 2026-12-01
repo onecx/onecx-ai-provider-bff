@@ -145,6 +145,24 @@ class ApplicationRestControllerTest extends AbstractTest {
     }
 
     @Test
+    void getApplications_returnsBadGatewayWhenUpstreamBodyIsEmptyTest() {
+        mockServerClient.when(
+                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                .withPriority(100)
+                .withId(MOCK_ID)
+                .respond(response().withStatusCode(Response.Status.OK.getStatusCode()));
+
+        given()
+                .when()
+                .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .contentType(APPLICATION_JSON)
+                .get()
+                .then()
+                .statusCode(Response.Status.BAD_GATEWAY.getStatusCode());
+    }
+
+    @Test
     void getApplications_treatsNullStreamAsEmptyPageTest() {
         var page = new ApplicationPageResultPermissionSvc();
         page.setTotalElements(0L);

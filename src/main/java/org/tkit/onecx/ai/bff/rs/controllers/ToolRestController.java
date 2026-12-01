@@ -68,6 +68,10 @@ public class ToolRestController implements ToolApiService {
 
     @Override
     public Response updateToolById(String id, UpdateToolRequestDTO updateToolRequestDTO) {
+        // Fail closed: an omitted external flag would otherwise reach the svc as false and turn an external tool into an internal one.
+        if (updateToolRequestDTO.getExternal() == null) {
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
         UpdateToolRequestInternal updateToolRequest = toolMapper.mapUpdate(updateToolRequestDTO);
         try (Response updateResponse = toolInternalApi.updateToolById(id, updateToolRequest)) {
             var responseEntity = updateResponse.readEntity(ToolInternal.class);

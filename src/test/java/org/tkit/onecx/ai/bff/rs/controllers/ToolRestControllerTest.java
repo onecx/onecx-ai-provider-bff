@@ -329,6 +329,23 @@ class ToolRestControllerTest extends AbstractTest {
     }
 
     @Test
+    void updateToolTest_400_MissingExternal() {
+        UpdateToolRequestDTO updateDTO = new UpdateToolRequestDTO();
+        updateDTO.setName("Updated Tool");
+        updateDTO.setModificationCount(0);
+
+        given()
+                .when()
+                .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .contentType(APPLICATION_JSON)
+                .body(updateDTO)
+                .put("1")
+                .then()
+                .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
+    }
+
+    @Test
     void updateToolTest_400_ConstraintException() {
         UpdateToolRequestDTO updateDTO = new UpdateToolRequestDTO();
         updateDTO.setName("Updated Tool");

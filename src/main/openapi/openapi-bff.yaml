@@ -1987,6 +1987,7 @@ components:
       type: object
       required:
         - modificationCount
+        - external
       properties:
         modificationCount:
           format: int32
@@ -2007,8 +2008,7 @@ components:
           $ref: '#/components/schemas/AuthMode'
         external:
           type: boolean
-          default: false
-          description: True when the MCP server is outside OneCX. An omitted value on update is treated as false, which turns an existing external tool into an internal one; internal tools then require productName and appId, otherwise onecx-ai-provider-svc responds with 400 MISSING_TOOL_COORDINATES.
+          description: True when the MCP server is outside OneCX. Required on update so that an omitted value cannot silently turn an external tool into an internal one; internal tools then require productName and appId, otherwise onecx-ai-provider-svc responds with 400 MISSING_TOOL_COORDINATES.
         productName:
           type: string
           description: OneCX product that holds the permissions of an internal MCP server; required when external is false (enforced by onecx-ai-provider-svc)
