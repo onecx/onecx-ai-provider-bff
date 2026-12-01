@@ -15,6 +15,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockserver.client.MockServerClient;
 import org.mockserver.matchers.MatchType;
+import org.mockserver.model.HttpError;
 import org.mockserver.model.JsonBody;
 import org.mockserver.model.MediaType;
 import org.tkit.onecx.ai.bff.rs.AbstractTest;
@@ -200,6 +201,24 @@ class ApplicationRestControllerTest extends AbstractTest {
 
         assertThat(result).extracting(gen.org.tkit.onecx.ai.management.bff.rs.internal.model.ApplicationInfoDTO::getName)
                 .containsExactly("OneCX App");
+    }
+
+    @Test
+    void getApplications_returnsBadGatewayWhenUpstreamConnectionDropsTest() {
+        mockServerClient.when(
+                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                .withPriority(100)
+                .withId(MOCK_ID)
+                .error(HttpError.error().withDropConnection(true));
+
+        given()
+                .when()
+                .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .contentType(APPLICATION_JSON)
+                .get()
+                .then()
+                .statusCode(Response.Status.BAD_GATEWAY.getStatusCode());
     }
 
     @Test
