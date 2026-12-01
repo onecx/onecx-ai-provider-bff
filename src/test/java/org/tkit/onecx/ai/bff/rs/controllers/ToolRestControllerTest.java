@@ -334,7 +334,8 @@ class ToolRestControllerTest extends AbstractTest {
 
     @Test
     void updateToolById_returnsBadRequestWhenExternalIsNullTest() {
-        var updateDTO = new UpdateToolRequestDTO().external(null);
+        var updateDTO = new UpdateToolRequestDTO();
+        updateDTO.setExternal(null);
         try (var response = toolRestController.updateToolById("1", updateDTO)) {
             Assertions.assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), response.getStatus());
         }
