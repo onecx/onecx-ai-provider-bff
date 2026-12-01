@@ -329,17 +329,13 @@ class ToolRestControllerTest extends AbstractTest {
     }
 
     @Test
-    void updateToolTest_400_MissingExternal() {
-        UpdateToolRequestDTO updateDTO = new UpdateToolRequestDTO();
-        updateDTO.setName("Updated Tool");
-        updateDTO.setModificationCount(0);
-
+    void updateToolTest_400_NullExternal() {
         given()
                 .when()
                 .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
                 .header(APM_HEADER_PARAM, ADMIN)
                 .contentType(APPLICATION_JSON)
-                .body(updateDTO)
+                .body("{\"name\":\"Updated Tool\",\"modificationCount\":0,\"external\":null}")
                 .put("1")
                 .then()
                 .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
