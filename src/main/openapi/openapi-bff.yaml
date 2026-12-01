@@ -457,6 +457,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ApplicationInfo'
+        "502":
+          description: The permission service could not be reached or returned an unexpected response
 
   /tools/{toolId}/discovered-tools:
     post:
@@ -2006,7 +2008,7 @@ components:
         external:
           type: boolean
           default: false
-          description: True when the MCP server is outside OneCX. Defaults to false; the BFF forwards it as-is and onecx-ai-provider-svc rejects internal tools (external=false) without productName and appId with 400 MISSING_TOOL_COORDINATES.
+          description: True when the MCP server is outside OneCX. An omitted value on update is treated as false, which turns an existing external tool into an internal one; internal tools then require productName and appId, otherwise onecx-ai-provider-svc responds with 400 MISSING_TOOL_COORDINATES.
         productName:
           type: string
           description: OneCX product that holds the permissions of an internal MCP server; required when external is false (enforced by onecx-ai-provider-svc)

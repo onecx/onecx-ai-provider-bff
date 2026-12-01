@@ -84,7 +84,7 @@ public class AgentRestController implements AgentApiService {
 
     @Override
     public Response getAgentConfigurationVersion(String id, String versionId) {
-        return consume(agentInternalApi.getAgentConfigurationVersion(id, versionId), response -> {
+        return consume(agentInternalApi.getAgentConfigurationVersion(id, versionId, null), response -> {
             if (response.getStatus() >= Response.Status.BAD_REQUEST.getStatusCode()) {
                 return passThroughError(response);
             }

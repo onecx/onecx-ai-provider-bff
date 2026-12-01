@@ -1,6 +1,7 @@
 package org.tkit.onecx.ai.bff.rs.controllers;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -15,6 +16,7 @@ import org.tkit.quarkus.log.cdi.LogService;
 
 import gen.org.tkit.onecx.ai.bff.permission.client.api.ApplicationInternalApi;
 import gen.org.tkit.onecx.ai.bff.permission.client.model.ApplicationPageResultPermissionSvc;
+import gen.org.tkit.onecx.ai.bff.permission.client.model.ApplicationPermissionSvc;
 import gen.org.tkit.onecx.ai.bff.permission.client.model.ApplicationSearchCriteriaPermissionSvc;
 import gen.org.tkit.onecx.ai.management.bff.rs.internal.ApplicationApiService;
 import gen.org.tkit.onecx.ai.management.bff.rs.internal.model.ApplicationInfoDTO;
@@ -33,23 +35,26 @@ public class ApplicationRestController implements ApplicationApiService {
     @Override
     public Response getApplications() {
         var result = new ArrayList<ApplicationInfoDTO>();
-        ApplicationPageResultPermissionSvc page;
         int pageNumber = 0;
+        int fetched;
+        long total;
         try {
             do {
-                page = searchPage(pageNumber++);
+                var page = searchPage(pageNumber++);
                 if (page == null) {
                     return badGateway();
                 }
-                page.getStream().forEach(app -> {
+                var items = Objects.requireNonNullElse(page.getStream(), List.<ApplicationPermissionSvc> of());
+                items.forEach(app -> {
                     var dto = new ApplicationInfoDTO();
                     dto.setProductName(app.getProductName());
                     dto.setAppId(app.getAppId());
                     dto.setName(app.getName());
                     result.add(dto);
                 });
-            } while (!page.getStream().isEmpty()
-                    && result.size() < Objects.requireNonNullElse(page.getTotalElements(), 0L));
+                fetched = items.size();
+                total = Objects.requireNonNullElse(page.getTotalElements(), 0L);
+            } while (fetched > 0 && result.size() < total);
             return Response.ok(result).build();
         } catch (WebApplicationException | ProcessingException ex) {
             return badGateway();

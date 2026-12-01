@@ -212,7 +212,7 @@ class AgentRestControllerTest extends AbstractTest {
                         .withBody(JsonBody.json(createRequest)))
                 .withId(MOCK_ID)
                 .respond(httpRequest -> response()
-                        .withStatusCode(Response.Status.BAD_REQUEST.getStatusCode())
+                        .withStatusCode(Response.Status.CONFLICT.getStatusCode())
                         .withContentType(MediaType.APPLICATION_JSON)
                         .withBody("{\"errorCode\":\"DUPLICATE_NAME\",\"detail\":\"Agent name already exists\"}"));
 
@@ -229,7 +229,7 @@ class AgentRestControllerTest extends AbstractTest {
                 .body(createDTO)
                 .post()
                 .then()
-                .statusCode(Response.Status.BAD_REQUEST.getStatusCode())
+                .statusCode(Response.Status.CONFLICT.getStatusCode())
                 .body("errorCode", equalTo("DUPLICATE_NAME"))
                 .body("detail", equalTo("Agent name already exists"));
     }
