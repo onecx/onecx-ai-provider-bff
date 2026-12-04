@@ -178,9 +178,22 @@
                             <goal>wget</goal>
                         </goals>
                         <configuration>
-                            <uri>https://raw.githubusercontent.com/onecx/onecx-ai-provider-svc/refs/heads/main/src/main/openapi/onecx-ai-internal.yaml</uri>
+                            <uri>https://raw.githubusercontent.com/qnowak/onecx-ai-provider-svc/refs/heads/feat/server-product-app/src/main/openapi/onecx-ai-internal.yaml</uri>
                             <outputDirectory>target/tmp/openapi</outputDirectory>
                             <outputFileName>ai-management-svc-internal.yaml</outputFileName>
+                            <skipCache>true</skipCache>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>permission-svc-internal</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>wget</goal>
+                        </goals>
+                        <configuration>
+                            <uri>https://raw.githubusercontent.com/onecx/onecx-permission-svc/refs/heads/main/src/main/openapi/onecx-permission-internal.yaml</uri>
+                            <outputDirectory>target/tmp/openapi</outputDirectory>
+                            <outputFileName>permission-svc-internal.yaml</outputFileName>
                             <skipCache>true</skipCache>
                         </configuration>
                     </execution>

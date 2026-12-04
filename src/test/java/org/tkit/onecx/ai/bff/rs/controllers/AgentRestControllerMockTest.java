@@ -311,11 +311,31 @@ class AgentRestControllerMockTest extends AbstractTest {
     }
 
     @Test
+    void listHandlesEmptyUpstreamBody() {
+        var api = mock(AgentInternalApi.class);
+        var listResponse = new StubResponse(Response.Status.OK.getStatusCode());
+        when(api.getAgentConfigurationVersions("1")).thenReturn(listResponse);
+        QuarkusMock.installMockForType(api, AgentInternalApi.class, RestClient.LITERAL);
+
+        var result = given()
+                .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .contentType(APPLICATION_JSON)
+                .get("1/configuration/versions")
+                .then()
+                .statusCode(Response.Status.OK.getStatusCode())
+                .extract()
+                .jsonPath();
+
+        Assertions.assertEquals(0, result.getList("versions").size());
+    }
+
+    @Test
     void getVersionPassesThroughErrorBody() {
         var api = mock(AgentInternalApi.class);
         var getResponse = new StubResponse(Response.Status.NOT_FOUND.getStatusCode())
                 .entity("{\"errorCode\":\"NOT_FOUND\"}");
-        when(api.getAgentConfigurationVersion("1", "version-2")).thenReturn(getResponse);
+        when(api.getAgentConfigurationVersion("1", "version-2", null)).thenReturn(getResponse);
         QuarkusMock.installMockForType(api, AgentInternalApi.class, RestClient.LITERAL);
 
         given()
