@@ -132,6 +132,7 @@ class ProviderRestControllerTest extends AbstractTest {
         createRequest.setLlmUrl("url");
         createRequest.setApiKey("key");
         createRequest.setType(ProviderTypeInternal.OLLAMA);
+        createRequest.setAuthMode(AuthModeInternal.API_KEY);
 
         ProviderInternal responseProvider = new ProviderInternal();
         responseProvider.setId("new-id");
@@ -153,6 +154,7 @@ class ProviderRestControllerTest extends AbstractTest {
         createDTO.setLlmUrl("url");
         createDTO.setApiKey("key");
         createDTO.setType(ProviderTypeDTO.OLLAMA);
+        createDTO.setAuthMode(AuthModeDTO.API_KEY);
 
         var response = given()
                 .when()
@@ -179,6 +181,8 @@ class ProviderRestControllerTest extends AbstractTest {
         updateRequest.setLlmUrl("url");
         updateRequest.setApiKey("key");
         updateRequest.setModificationCount(0);
+        updateRequest.setType(ProviderTypeInternal.OLLAMA);
+        updateRequest.setAuthMode(AuthModeInternal.API_KEY);
 
         ProviderInternal responseProvider = new ProviderInternal();
         responseProvider.setId("1");
@@ -201,6 +205,8 @@ class ProviderRestControllerTest extends AbstractTest {
         updateDTO.setLlmUrl("url");
         updateDTO.setApiKey("key");
         updateDTO.setModificationCount(0);
+        updateDTO.setType(ProviderTypeDTO.OLLAMA);
+        updateDTO.setAuthMode(AuthModeDTO.API_KEY);
 
         var response = given()
                 .when()
@@ -227,6 +233,73 @@ class ProviderRestControllerTest extends AbstractTest {
         updateDTO.setLlmUrl("url");
         updateDTO.setApiKey("key");
 
+        given()
+                .when()
+                .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .contentType(APPLICATION_JSON)
+                .body(updateDTO)
+                .put("1")
+                .then()
+                .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
+    }
+
+    @Test
+    void createProviderTest_400_MissingTypeOrAuthMode() {
+
+        CreateProviderRequestDTO createDTO = new CreateProviderRequestDTO();
+        createDTO.setName("New Provider");
+        createDTO.setAuthMode(AuthModeDTO.API_KEY);
+
+        // missing type
+        given()
+                .when()
+                .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .contentType(APPLICATION_JSON)
+                .body(createDTO)
+                .post()
+                .then()
+                .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
+
+        createDTO.setType(ProviderTypeDTO.OLLAMA);
+        createDTO.setAuthMode(null);
+
+        // missing authMode
+        given()
+                .when()
+                .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .contentType(APPLICATION_JSON)
+                .body(createDTO)
+                .post()
+                .then()
+                .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
+    }
+
+    @Test
+    void updateProviderTest_400_MissingTypeOrAuthMode() {
+
+        UpdateProviderRequestDTO updateDTO = new UpdateProviderRequestDTO();
+        updateDTO.setName("Updated Provider");
+        updateDTO.setModificationCount(0);
+        updateDTO.setAuthMode(AuthModeDTO.API_KEY);
+
+        // missing type
+        given()
+                .when()
+                .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .contentType(APPLICATION_JSON)
+                .body(updateDTO)
+                .put("1")
+                .then()
+                .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
+
+        updateDTO.setType(ProviderTypeDTO.OLLAMA);
+        updateDTO.setAuthMode(null);
+
+        // missing authMode
         given()
                 .when()
                 .auth().oauth2(keycloakTestClient.getAccessToken(ADMIN))

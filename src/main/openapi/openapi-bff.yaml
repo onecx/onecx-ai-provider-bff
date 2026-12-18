@@ -2610,6 +2610,8 @@ components:
     CreateProviderRequest:
       required:
         - name
+        - type
+        - authMode
       type: object
       properties:
         name:
@@ -2628,6 +2630,8 @@ components:
       required:
         - name
         - modificationCount
+        - type
+        - authMode
       type: object
       properties:
         modificationCount:
