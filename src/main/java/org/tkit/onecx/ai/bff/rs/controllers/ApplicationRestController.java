@@ -14,7 +14,7 @@ import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.tkit.quarkus.log.cdi.LogService;
 
-import gen.org.tkit.onecx.ai.bff.permission.client.api.ApplicationInternalApi;
+import gen.org.tkit.onecx.ai.bff.permission.client.api.ApplicationApi;
 import gen.org.tkit.onecx.ai.bff.permission.client.model.ApplicationPageResultPermissionSvc;
 import gen.org.tkit.onecx.ai.bff.permission.client.model.ApplicationPermissionSvc;
 import gen.org.tkit.onecx.ai.bff.permission.client.model.ApplicationSearchCriteriaPermissionSvc;
@@ -30,7 +30,7 @@ public class ApplicationRestController implements ApplicationApiService {
 
     @Inject
     @RestClient
-    ApplicationInternalApi applicationInternalApi;
+    ApplicationApi applicationApi;
 
     @Override
     public Response getApplications() {
@@ -65,7 +65,7 @@ public class ApplicationRestController implements ApplicationApiService {
         var criteria = new ApplicationSearchCriteriaPermissionSvc();
         criteria.setPageNumber(pageNumber);
         criteria.setPageSize(PAGE_SIZE);
-        try (Response response = applicationInternalApi.searchApplications(criteria)) {
+        try (Response response = applicationApi.searchApplications(criteria)) {
             return response.getStatus() == Response.Status.OK.getStatusCode()
                     ? response.readEntity(ApplicationPageResultPermissionSvc.class)
                     : null;

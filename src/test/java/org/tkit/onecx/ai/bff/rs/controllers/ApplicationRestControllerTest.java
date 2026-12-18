@@ -59,7 +59,7 @@ class ApplicationRestControllerTest extends AbstractTest {
         page.setTotalElements(1L);
 
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .respond(httpRequest -> response()
@@ -101,7 +101,7 @@ class ApplicationRestControllerTest extends AbstractTest {
         secondPage.setTotalElements(2L);
 
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .respond(httpRequest -> response()
@@ -129,7 +129,7 @@ class ApplicationRestControllerTest extends AbstractTest {
     @Test
     void getApplications_returnsBadGatewayWhenPermissionFailsTest() {
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .respond(response().withStatusCode(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()));
@@ -147,7 +147,7 @@ class ApplicationRestControllerTest extends AbstractTest {
     @Test
     void getApplications_returnsBadGatewayWhenUpstreamBodyIsEmptyTest() {
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .respond(response().withStatusCode(Response.Status.OK.getStatusCode()));
@@ -165,7 +165,7 @@ class ApplicationRestControllerTest extends AbstractTest {
     @Test
     void getApplications_returnsBadGatewayWhenUpstreamReturnsNonOkStatusTest() {
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .respond(response().withStatusCode(Response.Status.NO_CONTENT.getStatusCode()));
@@ -186,7 +186,7 @@ class ApplicationRestControllerTest extends AbstractTest {
         page.setTotalElements(0L);
 
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .respond(response()
@@ -217,7 +217,7 @@ class ApplicationRestControllerTest extends AbstractTest {
         page.setStream(List.of(app));
 
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .respond(response()
@@ -242,7 +242,7 @@ class ApplicationRestControllerTest extends AbstractTest {
     @Test
     void getApplications_returnsBadGatewayWhenUpstreamConnectionDropsTest() {
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST))
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .error(HttpError.error().withDropConnection(true));
@@ -268,7 +268,7 @@ class ApplicationRestControllerTest extends AbstractTest {
         firstPage.setTotalElements(2L);
 
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST)
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST)
                         .withBody(JsonBody.json("{\"pageNumber\":0}", MatchType.ONLY_MATCHING_FIELDS)))
                 .withPriority(100)
                 .withId(MOCK_ID)
@@ -277,7 +277,7 @@ class ApplicationRestControllerTest extends AbstractTest {
                         .withContentType(MediaType.APPLICATION_JSON)
                         .withBody(JsonBody.json(firstPage)));
         mockServerClient.when(
-                request().withPath("/internal/applications/search").withMethod(HttpMethod.POST)
+                request().withPath("/v1/applications/search").withMethod(HttpMethod.POST)
                         .withBody(JsonBody.json("{\"pageNumber\":1}", MatchType.ONLY_MATCHING_FIELDS)))
                 .withPriority(100)
                 .withId(MOCK_ID)
